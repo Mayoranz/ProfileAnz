@@ -1,10 +1,12 @@
-import React, { useEffect, useRef, useState, useCallback } from 'react';
+import React, { useEffect, useRef, useState, useCallback, lazy, Suspense } from 'react';
 import {
   ArrowDownRight,
   MapPin,
 } from 'lucide-react';
 import { PROFILE_DATA } from '../data/profileData';
 import GlitchText from './GlitchText';
+
+const SystemBreachOverlay = lazy(() => import('./SystemBreachOverlay'));
 
 export default function HeroSection({
   bootComplete,
@@ -39,6 +41,9 @@ export default function HeroSection({
   // - 10 clicks (Easter Egg): ANZ logo primary, permanent continuous glitch, locked forever!
   const [clickCount, setClickCount] = useState(0);
   const [glitchLayersReady, setGlitchLayersReady] = useState(false);
+  const [showBreachJumpscare, setShowBreachJumpscare] = useState(false);
+  const hasTriggeredBreachRef = useRef(false);
+  const hasScrolledAfterLockRef = useRef(false);
 
   const isEasterEggLocked = clickCount >= 10;
   const isLockedToGithub = clickCount >= 1;
@@ -168,6 +173,44 @@ export default function HeroSection({
   useEffect(() => {
     return () => glitchTimersRef.current.forEach(clearTimeout);
   }, []);
+
+  // 5-second non-scroll jumpscare trigger after ANZ logo Easter Egg unlocks
+  useEffect(() => {
+    if (!isEasterEggLocked || hasTriggeredBreachRef.current || hasScrolledAfterLockRef.current) {
+      return;
+    }
+
+    // Preload overlay chunk during the 5s window so it snaps in with 0ms delay
+    import('./SystemBreachOverlay');
+
+    const initialScrollY = window.scrollY;
+    let timerId = null;
+
+    const onScrollCancel = () => {
+      if (Math.abs(window.scrollY - initialScrollY) > 12) {
+        hasScrolledAfterLockRef.current = true;
+        if (timerId) {
+          clearTimeout(timerId);
+          timerId = null;
+        }
+        window.removeEventListener('scroll', onScrollCancel);
+      }
+    };
+
+    window.addEventListener('scroll', onScrollCancel, { passive: true });
+    timerId = setTimeout(() => {
+      window.removeEventListener('scroll', onScrollCancel);
+      if (!hasScrolledAfterLockRef.current && !hasTriggeredBreachRef.current) {
+        hasTriggeredBreachRef.current = true;
+        setShowBreachJumpscare(true);
+      }
+    }, 5000);
+
+    return () => {
+      if (timerId) clearTimeout(timerId);
+      window.removeEventListener('scroll', onScrollCancel);
+    };
+  }, [isEasterEggLocked]);
 
   // Periodic Occasional Error Glitch Loop (runs before easter egg lock)
   useEffect(() => {
@@ -739,6 +782,14 @@ export default function HeroSection({
           ))}
         </div>
       </div>
+      {showBreachJumpscare && (
+        <Suspense fallback={null}>
+          <SystemBreachOverlay
+            logoUrl={anzLogoUrl}
+            onClose={() => setShowBreachJumpscare(false)}
+          />
+        </Suspense>
+      )}
     </section>
   );
 }

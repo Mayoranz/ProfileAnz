@@ -343,6 +343,55 @@ dialog.telemetry-modal::backdrop {
   animation: persistent-scanline-pulse 0.12s steps(2) infinite;
 }
 
+/* SYSTEM BREACH Jumpscare Animations */
+@keyframes breach-shake {
+  0%, 100% { transform: translate3d(0, 0, 0) skewX(0deg); }
+  15% { transform: translate3d(-14px, 7px, 0) skewX(-3deg) scale(1.03); }
+  30% { transform: translate3d(16px, -9px, 0) skewX(2.5deg) scale(1.06); }
+  45% { transform: translate3d(-10px, -6px, 0) skewX(-2deg); }
+  60% { transform: translate3d(14px, 8px, 0) skewX(3deg) scale(1.04); }
+  75% { transform: translate3d(-16px, 4px, 0) skewX(-3.5deg); }
+  90% { transform: translate3d(8px, -4px, 0) skewX(1.5deg); }
+}
+
+@keyframes breach-flash {
+  0%, 100% { background-color: rgba(255, 20, 48, 0.25); }
+  20% { background-color: rgba(255, 255, 255, 0.18); }
+  40% { background-color: rgba(0, 0, 0, 0.9); }
+  60% { background-color: rgba(255, 18, 42, 0.45); }
+  80% { background-color: rgba(12, 2, 4, 0.92); }
+}
+
+@keyframes breach-tear-x {
+  0%, 100% { transform: translate3d(-10%, 0, 0) scaleY(1); }
+  50% { transform: translate3d(12%, 0, 0) scaleY(1.8); }
+}
+
+.breach-shake-layer {
+  animation: breach-shake 0.14s steps(2) infinite;
+}
+
+.breach-flash-layer {
+  animation: breach-flash 0.16s steps(2) infinite;
+}
+
+.breach-tear-top {
+  animation: breach-tear-x 0.1s steps(2) infinite;
+}
+
+.breach-tear-bot {
+  animation: breach-tear-x 0.13s steps(2) infinite reverse;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .breach-shake-layer,
+  .breach-flash-layer,
+  .breach-tear-top,
+  .breach-tear-bot {
+    animation: none !important;
+  }
+}
+
 /* Defer layout/paint work for strictly below-the-fold sections (Modern Web Guidance) */
 #duality-section,
 #garage,
