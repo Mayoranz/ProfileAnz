@@ -290,12 +290,23 @@ export default function ProjectGarage({ onSelectProject }) {
 
                       {/* Screenshot Viewport */}
                       <div className="relative flex-1 w-full overflow-hidden bg-[#0A0A0A]">
-                        <img
-                          src={project.mockupUrl}
-                          alt={`Tampilan Mockup Web ${project.name}`}
-                          loading="lazy"
-                          className="w-full h-full object-cover object-top transition-transform duration-500 ease-out group-hover:scale-[1.04]"
-                        />
+                        <picture>
+                          {project.mockupUrl.endsWith('.png') && (
+                            <source
+                              type="image/webp"
+                              srcSet={project.mockupUrl.replace(/\.png$/, '.webp')}
+                            />
+                          )}
+                          <img
+                            src={project.mockupUrl}
+                            alt={`Tampilan Mockup Web ${project.name}`}
+                            width="400"
+                            height="164"
+                            loading="lazy"
+                            decoding="async"
+                            className="w-full h-full object-cover object-top transition-transform duration-500 ease-out group-hover:scale-[1.04]"
+                          />
+                        </picture>
                       </div>
                     </div>
                   )}
@@ -337,20 +348,22 @@ export default function ProjectGarage({ onSelectProject }) {
                           href={project.liveUrl}
                           target="_blank"
                           rel="noopener noreferrer"
+                          aria-label={`Buka Website Live ${project.name}`}
                           className="p-2 rounded bg-[#1A1A1A] hover:bg-[#C5B396] text-[#EDEAE4] hover:text-[#0F0F0F] border border-[#262626] transition-colors"
                           title="Open Live Website"
                         >
-                          <ExternalLink className="w-4 h-4" />
+                          <ExternalLink className="w-4 h-4" aria-hidden="true" />
                         </a>
                       )}
                       <a
                         href={project.repoUrl}
                         target="_blank"
                         rel="noopener noreferrer"
+                        aria-label={`Buka Repositori GitHub ${project.name}`}
                         className="p-2 rounded bg-[#1A1A1A] hover:bg-[#EDEAE4] text-[#8E8A82] hover:text-[#0F0F0F] border border-[#262626] transition-colors"
                         title="Open GitHub Repository"
                       >
-                        <Github className="w-4 h-4" />
+                        <Github className="w-4 h-4" aria-hidden="true" />
                       </a>
                     </div>
                   </div>

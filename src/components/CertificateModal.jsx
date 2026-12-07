@@ -128,7 +128,7 @@ export default function CertificateModal({ certificate, onClose }) {
                 src={certificate.imageUrl}
                 alt={certificate.title}
                 loading="lazy"
-                className="w-full max-h-[440px] object-contain mx-auto"
+                className="w-full max-h-[520px] object-contain mx-auto"
               />
             ) : (
               <div className="p-8 sm:p-10 bg-[#0F0F0F] text-center space-y-4">
@@ -168,7 +168,7 @@ export default function CertificateModal({ certificate, onClose }) {
               {certificate.modules && certificate.modules.length > 0 && (
                 <div>
                   <h4 className="font-mono-telemetry text-xs uppercase tracking-widest text-[#C5B396] mb-2">
-                    MATERI YANG DIPELAJARI (SILABUS)
+                    RINCIAN SKOR & KOMPETENSI
                   </h4>
                   <ul className="space-y-2 bg-[#0F0F0F] border border-[#262626] rounded-lg p-4">
                     {certificate.modules.map((mod) => (
@@ -187,16 +187,30 @@ export default function CertificateModal({ certificate, onClose }) {
 
             <div className="md:col-span-5 bg-[#0F0F0F] border border-[#262626] rounded-lg p-4 space-y-3">
               <div className="flex items-center justify-between text-xs font-mono-telemetry">
-                <span className="text-[#8E8A82]">INSTITUSI</span>
-                <span className="text-[#EDEAE4] font-bold text-right">{certificate.issuer}</span>
+                <span className="text-[#8E8A82]">PENYELENGGARA</span>
+                <span className="text-[#EDEAE4] font-bold text-right text-[11px] max-w-[200px] leading-snug">
+                  {certificate.issuer}
+                </span>
               </div>
+              {certificate.institution && (
+                <div className="flex items-center justify-between text-xs font-mono-telemetry border-t border-[#222222] pt-2">
+                  <span className="text-[#8E8A82]">PROGRAM / MITRA</span>
+                  <span className="text-[#EDEAE4] font-bold text-right">{certificate.institution}</span>
+                </div>
+              )}
+              {certificate.score && (
+                <div className="flex items-center justify-between text-xs font-mono-telemetry border-t border-[#222222] pt-2">
+                  <span className="text-[#8E8A82]">TOTAL SKOR</span>
+                  <span className="text-[#C5B396] font-bold text-sm">{certificate.score}</span>
+                </div>
+              )}
               <div className="flex items-center justify-between text-xs font-mono-telemetry border-t border-[#222222] pt-2">
-                <span className="text-[#8E8A82]">CREDENTIAL ID</span>
+                <span className="text-[#8E8A82]">NO. SERTIFIKAT</span>
                 <span className="text-[#C5B396] font-bold">{certificate.credentialId}</span>
               </div>
-              {certificate.hours && (
+              {certificate.hours && !certificate.score && (
                 <div className="flex items-center justify-between text-xs font-mono-telemetry border-t border-[#222222] pt-2">
-                  <span className="text-[#8E8A82]">DURASI BELAJAR</span>
+                  <span className="text-[#8E8A82]">DURASI</span>
                   <span className="text-[#EDEAE4] font-bold">{certificate.hours}</span>
                 </div>
               )}
@@ -208,11 +222,11 @@ export default function CertificateModal({ certificate, onClose }) {
               )}
               <div className="flex items-center justify-between text-xs font-mono-telemetry border-t border-[#222222] pt-2">
                 <span className="text-[#8E8A82]">KOMPETENSI</span>
-                <div className="flex flex-wrap justify-end gap-1.5">
+                <div className="flex flex-wrap justify-end gap-1.5 max-w-[200px]">
                   {certificate.skills.map((s) => (
                     <span
                       key={s}
-                      className="px-2 py-0.5 rounded bg-[#1A1A1A] border border-[#262626] text-[11px] text-[#EDEAE4]"
+                      className="px-2 py-0.5 rounded bg-[#1A1A1A] border border-[#262626] text-[10px] text-[#EDEAE4]"
                     >
                       {s}
                     </span>
@@ -247,7 +261,7 @@ export default function CertificateModal({ certificate, onClose }) {
                   rel="noopener noreferrer"
                   className="inline-flex items-center gap-2 px-5 py-2.5 rounded-md bg-[#C5B396] hover:bg-[#EDEAE4] text-[#0F0F0F] font-tech font-bold text-xs uppercase tracking-wider transition-colors"
                 >
-                  <span>VERIFIKASI SERTIFIKAT</span>
+                  <span>WEBSITE RESMI ETS TOEIC</span>
                   <ExternalLink className="w-4 h-4" />
                 </a>
               )}

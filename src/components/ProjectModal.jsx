@@ -173,12 +173,21 @@ export default function ProjectModal({ project, onClose }) {
                   </div>
                   {/* Full Screenshot */}
                   <div className="max-h-[380px] overflow-y-auto bg-[#0A0A0A]">
-                    <img
-                      src={project.mockupUrl}
-                      alt={`Mockup Web ${project.name}`}
-                      loading="lazy"
-                      className="w-full h-auto object-cover object-top"
-                    />
+                    <picture>
+                      {project.mockupUrl.endsWith('.png') && (
+                        <source
+                          type="image/webp"
+                          srcSet={project.mockupUrl.replace(/\.png$/, '.webp')}
+                        />
+                      )}
+                      <img
+                        src={project.mockupUrl}
+                        alt={`Mockup Web ${project.name}`}
+                        loading="lazy"
+                        decoding="async"
+                        className="w-full h-auto object-cover object-top"
+                      />
+                    </picture>
                   </div>
                 </div>
               )}

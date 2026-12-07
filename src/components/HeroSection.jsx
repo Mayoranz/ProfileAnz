@@ -1,14 +1,10 @@
 import React, { useEffect, useRef, useState, useCallback } from 'react';
-import gsap from 'gsap';
-import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import {
   ArrowDownRight,
   MapPin,
 } from 'lucide-react';
-import { PROFILE_DATA } from '../data/portfolioData';
+import { PROFILE_DATA } from '../data/profileData';
 import GlitchText from './GlitchText';
-
-gsap.registerPlugin(ScrollTrigger);
 
 export default function HeroSection({
   bootComplete,
@@ -35,12 +31,14 @@ export default function HeroSection({
   const rightCardRef = useRef(null);
   const hasPlayedIntro = useRef(false);
   const isGlitchingRef = useRef(false);
+  const glitchTimersRef = useRef([]);
 
   // Click counter:
   // - 0 clicks: formal photo primary, glitching github avatar
   // - 1-9 clicks: github avatar primary, glitching formal photo
   // - 10 clicks (Easter Egg): ANZ logo primary, permanent continuous glitch, locked forever!
   const [clickCount, setClickCount] = useState(0);
+  const [glitchLayersReady, setGlitchLayersReady] = useState(false);
 
   const isEasterEggLocked = clickCount >= 10;
   const isLockedToGithub = clickCount >= 1;
@@ -48,8 +46,10 @@ export default function HeroSection({
   const isOnTrack = trackMode === 'ON TRACK';
 
   const resolvedGithubUrl = githubAvatarUrl || PROFILE_DATA.avatarUrl;
-  const formalPhotoUrl = PROFILE_DATA.formalPhotoUrl || '/andhika-profile.jpg';
-  const anzLogoUrl = PROFILE_DATA.logoUrl || '/anz-logo.jpg';
+  const formalPhotoUrl = PROFILE_DATA.formalPhotoUrl || '/andhika-profile-680.webp';
+  const formalPhotoSrcSet = PROFILE_DATA.formalPhotoSrcSet;
+  const anzLogoUrl = PROFILE_DATA.logoUrl || '/anz-logo.webp';
+  const badgeLogoUrl = PROFILE_DATA.badgeLogoUrl || anzLogoUrl;
 
   // Primary image vs. Secondary (Glitch) image swap based on lock & easter egg state
   let primaryPortraitSrc = formalPhotoUrl;
@@ -63,7 +63,15 @@ export default function HeroSection({
     glitchPortraitSrc = formalPhotoUrl;
   }
 
-  // Reusable GSAP Error Glitch Burst (flashes glitchPortraitSrc in horizontal tear slices & full frames)
+  // Defer secondary hidden glitch image layers so initial LCP image gets 100% priority
+  useEffect(() => {
+    const timer = setTimeout(() => {
+      setGlitchLayersReady(true);
+    }, 1800);
+    return () => clearTimeout(timer);
+  }, []);
+
+  // Zero-dependency lightweight Error Glitch Burst (pure GPU styles + timers)
   const triggerGlitchBurst = useCallback((onPeakCallback) => {
     if (
       !portraitImgRef.current ||
@@ -79,96 +87,86 @@ export default function HeroSection({
     if (isGlitchingRef.current && !onPeakCallback) return;
     isGlitchingRef.current = true;
 
-    const tl = gsap.timeline({
-      onComplete: () => {
-        gsap.set(
-          [
-            glitchFullRef.current,
-            sliceTopRef.current,
-            sliceMidRef.current,
-            sliceBotRef.current,
-            scanlineRef.current,
-          ],
-          { autoAlpha: 0, x: 0, y: 0, skewX: 0 }
-        );
-        gsap.set(portraitImgRef.current, { x: 0, y: 0, skewX: 0, filter: 'none' });
-        if (glitchBadgeRef.current) {
-          gsap.set(glitchBadgeRef.current, { x: 0 });
-        }
-        isGlitchingRef.current = false;
-      },
-    });
+    glitchTimersRef.current.forEach(clearTimeout);
+    glitchTimersRef.current = [];
 
-    // Randomize horizontal tear bands for an authentic signal error look
-    const t1 = gsap.utils.random(4, 22, 1);
-    const b1 = gsap.utils.random(60, 76, 1);
-    const t2 = gsap.utils.random(32, 48, 1);
-    const b2 = gsap.utils.random(28, 44, 1);
-    const t3 = gsap.utils.random(64, 78, 1);
-    const b3 = gsap.utils.random(4, 18, 1);
+    const rand = (min, max) => Math.floor(min + Math.random() * (max - min + 1));
+    sliceTopRef.current.style.clipPath = `inset(${rand(4, 22)}% 0 ${rand(60, 76)}% 0)`;
+    sliceMidRef.current.style.clipPath = `inset(${rand(32, 48)}% 0 ${rand(28, 44)}% 0)`;
+    sliceBotRef.current.style.clipPath = `inset(${rand(64, 78)}% 0 ${rand(4, 18)}% 0)`;
 
-    tl.set(sliceTopRef.current, { clipPath: `inset(${t1}% 0 ${b1}% 0)` })
-      .set(sliceMidRef.current, { clipPath: `inset(${t2}% 0 ${b2}% 0)` })
-      .set(sliceBotRef.current, { clipPath: `inset(${t3}% 0 ${b3}% 0)` })
-      // Frame 1: Initial signal tear
-      .to(scanlineRef.current, { autoAlpha: 0.85, duration: 0.03 })
-      .to(
-        portraitImgRef.current,
-        { x: -7, skewX: -2.5, filter: 'contrast(1.35) brightness(1.1)', duration: 0.04 },
-        '<'
-      )
-      .to(
+    const resetGlitch = () => {
+      [
+        glitchFullRef.current,
         sliceTopRef.current,
-        { autoAlpha: 1, x: 18, duration: 0.04 },
-        '<'
-      )
-      .to(
         sliceMidRef.current,
-        { autoAlpha: 1, x: -22, duration: 0.04 },
-        '<'
-      )
-      // Frame 2: Full alternate image flash
-      .to(glitchFullRef.current, { autoAlpha: 0.92, x: 5, scale: 1.02, duration: 0.06 })
-      .to(sliceBotRef.current, { autoAlpha: 1, x: 15, duration: 0.05 }, '<')
-      .to(portraitImgRef.current, { x: 8, skewX: 2, duration: 0.05 }, '<')
-      // Frame 3: Brief cut back + optional state swap on click
-      .add(() => {
-        if (onPeakCallback) onPeakCallback();
-      })
-      .to(glitchFullRef.current, { autoAlpha: 0, x: 0, duration: 0.04 })
-      .to(
-        [sliceTopRef.current, sliceMidRef.current],
-        { x: (i) => (i === 0 ? -16 : 20), duration: 0.05 },
-        '<'
-      )
-      // Frame 4: Second sharp flash of alternate portrait
-      .to(glitchFullRef.current, {
-        autoAlpha: 0.96,
-        x: -4,
-        filter: 'contrast(1.25)',
-        duration: 0.07,
-      })
-      .to(
         sliceBotRef.current,
-        { x: -18, duration: 0.06 },
-        '<'
-      )
-      // Frame 5: Snap clean
-      .to(
-        [
-          glitchFullRef.current,
-          sliceTopRef.current,
-          sliceMidRef.current,
-          sliceBotRef.current,
-          scanlineRef.current,
-        ],
-        { autoAlpha: 0, x: 0, skewX: 0, duration: 0.05 }
-      )
-      .to(
-        portraitImgRef.current,
-        { x: 0, skewX: 0, filter: 'none', duration: 0.06 },
-        '<'
-      );
+        scanlineRef.current,
+      ].forEach((el) => {
+        if (!el) return;
+        el.style.opacity = '0';
+        el.style.transform = '';
+      });
+      if (portraitImgRef.current) {
+        portraitImgRef.current.style.transform = '';
+        portraitImgRef.current.style.filter = '';
+      }
+      isGlitchingRef.current = false;
+    };
+
+    const schedule = (fn, ms) => {
+      const id = setTimeout(fn, ms);
+      glitchTimersRef.current.push(id);
+    };
+
+    // Frame 1: Signal tear
+    if (scanlineRef.current) scanlineRef.current.style.opacity = '0.85';
+    portraitImgRef.current.style.transform = 'translate3d(-7px, 0, 0) skewX(-2.5deg)';
+    portraitImgRef.current.style.filter = 'contrast(1.35) brightness(1.1)';
+    sliceTopRef.current.style.opacity = '1';
+    sliceTopRef.current.style.transform = 'translate3d(18px, 0, 0)';
+    sliceMidRef.current.style.opacity = '1';
+    sliceMidRef.current.style.transform = 'translate3d(-22px, 0, 0)';
+
+    // Frame 2: Full alternate portrait flash
+    schedule(() => {
+      if (!glitchFullRef.current || !portraitImgRef.current) return;
+      glitchFullRef.current.style.opacity = '0.92';
+      glitchFullRef.current.style.transform = 'translate3d(5px, 0, 0) scale(1.02)';
+      if (sliceBotRef.current) {
+        sliceBotRef.current.style.opacity = '1';
+        sliceBotRef.current.style.transform = 'translate3d(15px, 0, 0)';
+      }
+      portraitImgRef.current.style.transform = 'translate3d(8px, 0, 0) skewX(2deg)';
+    }, 45);
+
+    // Frame 3: Peak callback + slice reverse
+    schedule(() => {
+      if (onPeakCallback) onPeakCallback();
+      if (glitchFullRef.current) {
+        glitchFullRef.current.style.opacity = '0';
+        glitchFullRef.current.style.transform = '';
+      }
+      if (sliceTopRef.current) sliceTopRef.current.style.transform = 'translate3d(-16px, 0, 0)';
+      if (sliceMidRef.current) sliceMidRef.current.style.transform = 'translate3d(20px, 0, 0)';
+    }, 105);
+
+    // Frame 4: Second sharp flash
+    schedule(() => {
+      if (glitchFullRef.current) {
+        glitchFullRef.current.style.opacity = '0.96';
+        glitchFullRef.current.style.transform = 'translate3d(-4px, 0, 0)';
+        glitchFullRef.current.style.filter = 'contrast(1.25)';
+      }
+      if (sliceBotRef.current) sliceBotRef.current.style.transform = 'translate3d(-18px, 0, 0)';
+    }, 150);
+
+    // Frame 5: Clean snap back
+    schedule(resetGlitch, 230);
+  }, []);
+
+  useEffect(() => {
+    return () => glitchTimersRef.current.forEach(clearTimeout);
   }, []);
 
   // Periodic Occasional Error Glitch Loop (runs before easter egg lock)
@@ -179,7 +177,7 @@ export default function HeroSection({
     let isCancelled = false;
 
     const scheduleNextGlitch = () => {
-      const nextDelay = gsap.utils.random(2400, 4200, 100);
+      const nextDelay = Math.floor(2600 + Math.random() * 1800);
       timeoutId = setTimeout(() => {
         if (isCancelled || isEasterEggLocked) return;
         triggerGlitchBurst();
@@ -187,12 +185,11 @@ export default function HeroSection({
       }, nextDelay);
     };
 
-    // First glitch shortly after hero intro finishes
     const initialTimer = setTimeout(() => {
       if (isCancelled || isEasterEggLocked) return;
       triggerGlitchBurst();
       scheduleNextGlitch();
-    }, 1800);
+    }, 2200);
 
     return () => {
       isCancelled = true;
@@ -205,17 +202,17 @@ export default function HeroSection({
   // - 1st click: switches primary image to GitHub profile
   // - 2nd to 9th clicks: glitch burst + increments click counter
   // - 10th click (Easter Egg): intense glitch overload -> locks permanently into ANZ Logo with continuous glitch!
-  // - > 10 clicks: permanently locked, no further changes possible.
   const handlePortraitClick = () => {
+    if (!glitchLayersReady) {
+      setGlitchLayersReady(true);
+    }
     if (isEasterEggLocked) {
-      // Easter egg is permanently locked; no further changes possible
       return;
     }
 
     const nextCount = clickCount + 1;
 
     if (nextCount >= 10) {
-      // 10th click Easter Egg overload
       triggerGlitchBurst(() => {
         setClickCount(10);
       });
@@ -230,195 +227,90 @@ export default function HeroSection({
     }
   };
 
-  // 1. Choreographed GSAP Intro Timeline & ScrollTrigger Scrub Parallax
+  // 1. Lightweight GPU-composited scroll parallax (no ScrollTrigger / no forced reflow)
   useEffect(() => {
     const heroEl = heroRef.current;
     if (!heroEl) return;
 
-    const ctx = gsap.context(() => {
-      // Scroll-scrubbed kinetic typography & portrait depth
-      gsap.to(titleLeftWrapRef.current, {
-        xPercent: -7,
-        ease: 'none',
-        scrollTrigger: {
-          trigger: heroEl,
-          start: 'top top',
-          end: 'bottom top',
-          scrub: 1,
-        },
+    let rafId = null;
+    const onScroll = () => {
+      if (rafId) return;
+      rafId = window.requestAnimationFrame(() => {
+        rafId = null;
+        const y = window.scrollY;
+        const vh = window.innerHeight || 800;
+        if (y > vh * 1.2) return;
+        const ratio = Math.min(1, y / vh);
+        if (titleLeftWrapRef.current) {
+          titleLeftWrapRef.current.style.transform = `translate3d(${(-ratio * 7).toFixed(2)}%, 0, 0)`;
+        }
+        if (titleRightWrapRef.current) {
+          titleRightWrapRef.current.style.transform = `translate3d(${(ratio * 7).toFixed(2)}%, 0, 0)`;
+        }
       });
+    };
 
-      gsap.to(titleRightWrapRef.current, {
-        xPercent: 7,
-        ease: 'none',
-        scrollTrigger: {
-          trigger: heroEl,
-          start: 'top top',
-          end: 'bottom top',
-          scrub: 1,
-        },
-      });
-
-      gsap.to(portraitCardRef.current, {
-        yPercent: -6,
-        ease: 'none',
-        scrollTrigger: {
-          trigger: heroEl,
-          start: 'top top',
-          end: 'bottom top',
-          scrub: 1,
-        },
-      });
-    }, heroEl);
-
-    return () => ctx.revert();
+    window.addEventListener('scroll', onScroll, { passive: true });
+    return () => {
+      window.removeEventListener('scroll', onScroll);
+      if (rafId) window.cancelAnimationFrame(rafId);
+    };
   }, []);
 
-  // 2. Play Entrance Reveal when Preloader finishes
+  // 2. Mark hero intro played cleanly without hiding initial LCP content
   useEffect(() => {
     if (!bootComplete || hasPlayedIntro.current) return;
     hasPlayedIntro.current = true;
-
-    const ctx = gsap.context(() => {
-      const tl = gsap.timeline({ defaults: { ease: 'power4.out' } });
-
-      tl.fromTo(
-        topStripRef.current,
-        { y: -16, autoAlpha: 0 },
-        { y: 0, autoAlpha: 1, duration: 0.7 }
-      )
-        .fromTo(
-          [titleLeftRef.current, titleRightRef.current],
-          { yPercent: 110, skewY: 2 },
-          {
-            yPercent: 0,
-            skewY: 0,
-            duration: 1.05,
-            stagger: 0.1,
-          },
-          '-=0.45'
-        )
-        .fromTo(
-          [leftCardRef.current, portraitCardRef.current, rightCardRef.current],
-          { y: 42, autoAlpha: 0 },
-          {
-            y: 0,
-            autoAlpha: 1,
-            duration: 0.95,
-            stagger: 0.12,
-            ease: 'power3.out',
-          },
-          '-=0.65'
-        )
-        .fromTo(
-          portraitImgRef.current,
-          { scale: 1.1 },
-          { scale: 1, duration: 1.3, ease: 'power3.out' },
-          '-=0.95'
-        );
-    }, heroRef);
-
-    return () => ctx.revert();
   }, [bootComplete]);
 
-  // 3. Animate Typography, Cards & Portrait Glitch when switching ON TRACK <-> OFF TRACK
+  // 3. Glitch transition when switching ON TRACK <-> OFF TRACK
   useEffect(() => {
     if (!hasPlayedIntro.current) return;
     triggerGlitchBurst();
-
-    const ctx = gsap.context(() => {
-      // Glitch tear on background display titles
-      gsap.fromTo(
-        [titleLeftRef.current, titleRightRef.current],
-        { x: (i) => (i === 0 ? -24 : 24), skewX: -8, autoAlpha: 0.35 },
-        {
-          keyframes: [
-            { x: (i) => (i === 0 ? 14 : -14), skewX: 6, autoAlpha: 0.85, duration: 0.06 },
-            { x: (i) => (i === 0 ? -8 : 8), skewX: -4, autoAlpha: 0.6, duration: 0.06 },
-            { x: 0, skewX: 0, autoAlpha: 1, duration: 0.25, ease: 'power3.out' },
-          ],
-          overwrite: 'auto',
-        }
-      );
-
-      // Glitch jitter on left & right foreground cards
-      gsap.fromTo(
-        [leftCardRef.current, rightCardRef.current],
-        { x: -10, skewX: -3, filter: 'contrast(1.25)' },
-        {
-          keyframes: [
-            { x: 8, skewX: 3, duration: 0.05 },
-            { x: -5, skewX: -2, duration: 0.05 },
-            { x: 0, skewX: 0, filter: 'none', duration: 0.16, ease: 'power2.out' },
-          ],
-          overwrite: 'auto',
-        }
-      );
-
-      gsap.fromTo(
-        '.hero-mode-copy',
-        { x: -12, autoAlpha: 0 },
-        {
-          x: 0,
-          autoAlpha: 1,
-          duration: 0.35,
-          stagger: 0.04,
-          ease: 'power2.out',
-          overwrite: 'auto',
-        }
-      );
-    }, heroRef);
-
-    return () => ctx.revert();
   }, [trackMode, triggerGlitchBurst]);
 
-  // 4. Interactive Mouse Parallax & Subtle 3D Portrait Tilt (gsap.quickTo)
+  // 4. Lightweight GPU mouse parallax & portrait tilt (zero GSAP)
   useEffect(() => {
     const heroEl = heroRef.current;
     if (!heroEl) return;
 
-    const xLeftTo = gsap.quickTo(titleLeftRef.current, 'x', {
-      duration: 0.7,
-      ease: 'power3.out',
-    });
-    const xRightTo = gsap.quickTo(titleRightRef.current, 'x', {
-      duration: 0.7,
-      ease: 'power3.out',
-    });
-    const rotYTo = gsap.quickTo(portraitCardRef.current, 'rotationY', {
-      duration: 0.6,
-      ease: 'power2.out',
-    });
-    const rotXTo = gsap.quickTo(portraitCardRef.current, 'rotationX', {
-      duration: 0.6,
-      ease: 'power2.out',
-    });
+    let rafId = null;
+    let lastX = 0;
+    let lastY = 0;
 
-    gsap.set(portraitCardRef.current, { transformPerspective: 1000 });
+    const applyTilt = () => {
+      rafId = null;
+      const xNorm = (lastX / (window.innerWidth || 1) - 0.5) * 2;
+      const yNorm = (lastY / (window.innerHeight || 1) - 0.5) * 2;
+      if (titleLeftRef.current) {
+        titleLeftRef.current.style.transform = `translate3d(${(xNorm * -14).toFixed(1)}px, 0, 0)`;
+      }
+      if (titleRightRef.current) {
+        titleRightRef.current.style.transform = `translate3d(${(xNorm * 14).toFixed(1)}px, 0, 0)`;
+      }
+      if (portraitCardRef.current) {
+        portraitCardRef.current.style.transform = `perspective(1000px) rotateY(${(xNorm * 4).toFixed(2)}deg) rotateX(${(yNorm * -3).toFixed(2)}deg)`;
+      }
+    };
 
     const handleMouseMove = (e) => {
-      const { innerWidth, innerHeight } = window;
-      const xNorm = (e.clientX / innerWidth - 0.5) * 2;
-      const yNorm = (e.clientY / innerHeight - 0.5) * 2;
-
-      xLeftTo(xNorm * -16);
-      xRightTo(xNorm * 16);
-      rotYTo(xNorm * 4.5);
-      rotXTo(yNorm * -3.5);
+      lastX = e.clientX;
+      lastY = e.clientY;
+      if (!rafId) rafId = window.requestAnimationFrame(applyTilt);
     };
 
     const handleMouseLeave = () => {
-      xLeftTo(0);
-      xRightTo(0);
-      rotYTo(0);
-      rotXTo(0);
+      if (titleLeftRef.current) titleLeftRef.current.style.transform = '';
+      if (titleRightRef.current) titleRightRef.current.style.transform = '';
+      if (portraitCardRef.current) portraitCardRef.current.style.transform = '';
     };
 
-    window.addEventListener('mousemove', handleMouseMove);
+    window.addEventListener('mousemove', handleMouseMove, { passive: true });
     heroEl.addEventListener('mouseleave', handleMouseLeave);
     return () => {
       window.removeEventListener('mousemove', handleMouseMove);
       heroEl.removeEventListener('mouseleave', handleMouseLeave);
+      if (rafId) window.cancelAnimationFrame(rafId);
     };
   }, []);
 
@@ -426,16 +318,23 @@ export default function HeroSection({
     <section
       id="top"
       ref={heroRef}
-      className="relative min-h-screen pt-28 pb-16 flex flex-col justify-between overflow-hidden bg-[#0F0F0F] bg-telemetry-grid"
+      className="relative min-h-screen pt-24 sm:pt-28 pb-16 flex flex-col justify-between overflow-hidden bg-[#0F0F0F] bg-telemetry-grid"
     >
       {/* Top Editorial Info Strip */}
       <div
         ref={topStripRef}
-        className="relative z-10 max-w-7xl w-full mx-auto px-4 sm:px-8 flex flex-wrap items-center justify-between gap-4 text-xs font-mono-telemetry uppercase tracking-widest text-[#8E8A82] border-b border-[#262626] pb-4"
+        className="relative z-10 max-w-7xl w-full mx-auto px-4 sm:px-8 min-h-[42px] flex flex-wrap items-center justify-between gap-4 text-xs font-mono-telemetry uppercase tracking-widest text-[#8E8A82] border-b border-[#262626] pb-4"
       >
         <div className="flex items-center gap-3">
           <span className="inline-flex items-center gap-1.5 px-2 py-0.5 bg-[#1A1A1A] border border-[#262626] text-[#C5B396] font-bold">
-            <img src={PROFILE_DATA.logoUrl} alt="ANZ" className="w-3.5 h-3.5 object-cover rounded-sm" />
+            <img
+              src={badgeLogoUrl}
+              alt="ANZ"
+              width="14"
+              height="14"
+              decoding="async"
+              className="w-3.5 h-3.5 object-cover rounded-sm"
+            />
             <span>{PROFILE_DATA.monogram}</span>
           </span>
           <span className="text-[#EDEAE4]">
@@ -444,7 +343,7 @@ export default function HeroSection({
         </div>
         <div className="flex items-center gap-6">
           <span className="flex items-center gap-1.5 text-[#8E8A82]">
-            <MapPin className="w-3.5 h-3.5 text-[#C5B396]" />
+            <MapPin className="w-3.5 h-3.5 text-[#C5B396]" aria-hidden="true" />
             {PROFILE_DATA.location}
           </span>
           <span className="hidden sm:inline text-[#C5B396]">
@@ -454,16 +353,16 @@ export default function HeroSection({
       </div>
 
       {/* Main Hero Stage */}
-      <div className="relative z-10 max-w-7xl w-full mx-auto px-4 sm:px-8 my-auto py-8 lg:py-10">
-        {/* Background Editorial Typography with Clipping Masks */}
+      <div className="relative z-10 max-w-7xl w-full mx-auto px-4 sm:px-8 mt-4 lg:mt-6 mb-auto py-4 lg:py-8">
+        {/* Background Editorial Typography */}
         <div
-          className="pointer-events-none select-none flex flex-col items-center justify-center text-center leading-[0.88] mb-8 lg:mb-0"
+          className="pointer-events-none select-none flex flex-col items-center justify-center text-center leading-[0.88] mb-6 lg:mb-0"
           aria-hidden="true"
         >
-          <div ref={titleLeftWrapRef} className="overflow-hidden px-2">
+          <div ref={titleLeftWrapRef} className="w-full overflow-hidden px-2 h-[16vw] sm:h-[14vw] lg:h-[11.2rem] flex items-center justify-center">
             <div
               ref={titleLeftRef}
-              className="font-display text-[16vw] sm:text-[13.5vw] lg:text-[11rem] uppercase tracking-tight text-[#EDEAE4] will-change-transform"
+              className="font-display text-[15vw] sm:text-[13.5vw] lg:text-[11rem] uppercase tracking-tight text-[#EDEAE4] transition-transform duration-300 ease-out"
             >
               <GlitchText
                 text={isOnTrack ? 'MAYORANZ' : 'CREATIVE'}
@@ -473,10 +372,10 @@ export default function HeroSection({
               />
             </div>
           </div>
-          <div ref={titleRightWrapRef} className="overflow-hidden px-2 -mt-2 sm:-mt-4">
+          <div ref={titleRightWrapRef} className="w-full overflow-hidden px-2 -mt-2 sm:-mt-4 h-[14vw] sm:h-[12.5vw] lg:h-[9.6rem] flex items-center justify-center">
             <div
               ref={titleRightRef}
-              className="font-display text-[14vw] sm:text-[12vw] lg:text-[9.5rem] uppercase tracking-tight text-stroke-sand will-change-transform"
+              className="font-display text-[13vw] sm:text-[12vw] lg:text-[9.5rem] uppercase tracking-tight text-stroke-sand transition-transform duration-300 ease-out"
             >
               <GlitchText
                 text={isOnTrack ? 'FULL STACK' : 'OFF TRACK'}
@@ -520,8 +419,8 @@ export default function HeroSection({
                   <GlitchText
                     text={
                       isOnTrack
-                        ? 'Full-Stack Web & Flutter Mobile Developer'
-                        : 'DSLR Photographer, 3D Artist & Designer'
+                        ? `${PROFILE_DATA.handle} (${PROFILE_DATA.monogram}) — Full-Stack Web & Flutter Developer`
+                        : `${PROFILE_DATA.handle} (${PROFILE_DATA.monogram}) — DSLR Photographer & 3D Designer`
                     }
                     triggerKey={trackMode}
                     minDelay={4500}
@@ -532,8 +431,8 @@ export default function HeroSection({
 
               <p className="hero-mode-copy text-sm text-[#8E8A82] leading-relaxed">
                 {isOnTrack
-                  ? 'Membangun aplikasi web full-stack (React, TypeScript, Laravel, Node.js) dan aplikasi mobile lintas platform (Flutter & Dart) dengan arsitektur yang rapi dan terukur.'
-                  : 'Di luar penulisan kode, aktif memotret menggunakan kamera DSLR, mengolah tone warna di Adobe Lightroom, membuat pemodelan 3D di Blender, serta merancang ilustrasi vektor.'}
+                  ? 'Andhika Noor Hidayat (Andhika Noor / Mayoranz / ANZ) — membangun aplikasi web full-stack (React, TypeScript, Laravel, Node.js) dan aplikasi mobile lintas platform (Flutter & Dart) dengan arsitektur yang rapi dan terukur.'
+                  : 'Andhika Noor Hidayat (Andhika Noor / Mayoranz / ANZ) — di luar penulisan kode, aktif memotret menggunakan kamera DSLR, mengolah tone warna di Adobe Lightroom, membuat pemodelan 3D di Blender, serta merancang ilustrasi vektor.'}
               </p>
             </div>
 
@@ -543,7 +442,7 @@ export default function HeroSection({
                 className="group inline-flex items-center gap-2 bg-[#EDEAE4] hover:bg-[#C5B396] text-[#0F0F0F] font-tech font-bold text-xs uppercase tracking-wider px-5 py-3 rounded-md transition-all duration-300 hover:-translate-y-0.5"
               >
                 <span>LIHAT PROYEK</span>
-                <ArrowDownRight className="w-4 h-4 transition-transform duration-300 group-hover:translate-x-0.5 group-hover:translate-y-0.5" />
+                <ArrowDownRight className="w-4 h-4 transition-transform duration-300 group-hover:translate-x-0.5 group-hover:translate-y-0.5" aria-hidden="true" />
               </a>
 
               <button
@@ -558,41 +457,45 @@ export default function HeroSection({
 
           {/* Center Column: Interactive Glitch Portrait Frame (LCP Candidate Image) */}
           <div className="lg:col-span-4 flex justify-center">
-            <div
+            <figure
               ref={portraitCardRef}
-              onClick={handlePortraitClick}
-              role="button"
-              tabIndex={0}
-              onKeyDown={(e) => {
-                if (e.key === 'Enter' || e.key === ' ') {
-                  e.preventDefault();
-                  handlePortraitClick();
-                }
+              onMouseEnter={() => {
+                if (!glitchLayersReady) setGlitchLayersReady(true);
               }}
-              aria-label={
+              className={`group relative w-full max-w-[340px] rounded-lg bg-[#141414] p-2 border transition-all duration-300 ease-out select-none ${
                 isEasterEggLocked
-                  ? 'Easter Egg: Logo ANZ terkunci dengan efek glitch permanen'
-                  : isLockedToGithub
-                  ? `Foto profil GitHub Mayoranz aktif (${clickCount}/10)`
-                  : 'Klik untuk mengubah foto utama ke profil GitHub Mayoranz'
-              }
-              title={
-                isEasterEggLocked
-                  ? 'EASTER EGG // ANZ EMBLEM LOCKED (PERMANENT GLITCH)'
-                  : isLockedToGithub
-                  ? `Klik lagi untuk Easter Egg (${clickCount}/10)`
-                  : 'Klik untuk beralih ke foto profil GitHub'
-              }
-              className={`group relative w-full max-w-[340px] rounded-lg bg-[#141414] p-2 border transition-colors select-none will-change-transform ${
-                isEasterEggLocked
-                  ? 'border-[#C5B396] shadow-[0_0_25px_rgba(197,179,150,0.18)] cursor-not-allowed'
-                  : 'border-[#262626] hover:border-[#C5B396] cursor-pointer'
+                  ? 'border-[#C5B396] shadow-[0_0_25px_rgba(197,179,150,0.18)]'
+                  : 'border-[#262626] hover:border-[#C5B396]'
               }`}
             >
               <div className="relative rounded overflow-hidden bg-[#0F0F0F] aspect-[4/4.6]">
+                {/* Dedicated accessible button overlay */}
+                <button
+                  type="button"
+                  onClick={handlePortraitClick}
+                  aria-label={
+                    isEasterEggLocked
+                      ? 'Easter Egg: Logo ANZ terkunci dengan efek glitch permanen'
+                      : isLockedToGithub
+                      ? `Ganti foto profil GitHub Mayoranz (${clickCount}/10)`
+                      : 'Ubah foto utama ke profil GitHub Mayoranz'
+                  }
+                  title={
+                    isEasterEggLocked
+                      ? 'EASTER EGG // ANZ EMBLEM LOCKED (PERMANENT GLITCH)'
+                      : isLockedToGithub
+                      ? `Klik lagi untuk Easter Egg (${clickCount}/10)`
+                      : 'Klik untuk beralih ke foto profil GitHub'
+                  }
+                  className={`absolute inset-0 z-40 w-full h-full bg-transparent focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#C5B396] ${
+                    isEasterEggLocked ? 'cursor-not-allowed' : 'cursor-pointer'
+                  }`}
+                />
+
                 {/* Top Glitch Status Indicator Pill */}
                 <div
                   ref={glitchBadgeRef}
+                  aria-hidden="true"
                   className="absolute top-3 left-3 right-3 z-30 flex items-center justify-between pointer-events-none"
                 >
                   <span
@@ -623,75 +526,90 @@ export default function HeroSection({
                 <img
                   ref={portraitImgRef}
                   src={primaryPortraitSrc}
-                  alt={isEasterEggLocked ? 'ANZ Brand Logo' : `${PROFILE_DATA.fullName} (${PROFILE_DATA.handle})`}
-                  fetchpriority="high"
+                  srcSet={!isLockedToGithub && !isEasterEggLocked ? formalPhotoSrcSet : undefined}
+                  sizes={!isLockedToGithub && !isEasterEggLocked ? '(max-width: 640px) 340px, 340px' : undefined}
+                  alt={
+                    isEasterEggLocked
+                      ? 'Logo Resmi ANZ — Andhika Noor Hidayat (Mayoranz)'
+                      : `${PROFILE_DATA.fullName} (Andhika Noor / ${PROFILE_DATA.handle} / ${PROFILE_DATA.monogram}) — Full-Stack Developer`
+                  }
+                  fetchPriority="high"
+                  decoding="async"
                   width="340"
                   height="390"
-                  className={`w-full h-full object-cover object-center will-change-transform ${
+                  className={`w-full h-full object-cover object-center ${
                     isEasterEggLocked ? 'glitch-permanent-main' : ''
                   }`}
                 />
 
-                {/* 2. Secondary Full Glitch Flash Layer */}
-                <img
-                  ref={glitchFullRef}
-                  src={glitchPortraitSrc}
-                  alt=""
-                  aria-hidden="true"
-                  fetchpriority="low"
-                  width="340"
-                  height="390"
-                  className="pointer-events-none absolute inset-0 w-full h-full object-cover object-center opacity-0 mix-blend-normal will-change-transform"
-                />
+                {glitchLayersReady && (
+                  <>
+                    {/* 2. Secondary Full Glitch Flash Layer */}
+                    <img
+                      ref={glitchFullRef}
+                      src={glitchPortraitSrc}
+                      alt=""
+                      aria-hidden="true"
+                      fetchPriority="low"
+                      decoding="async"
+                      width="340"
+                      height="390"
+                      className="pointer-events-none absolute inset-0 w-full h-full object-cover object-center opacity-0 mix-blend-normal"
+                    />
 
-                {/* 3. Horizontal Glitch Slice — Top Band */}
-                <img
-                  ref={sliceTopRef}
-                  src={isEasterEggLocked ? primaryPortraitSrc : glitchPortraitSrc}
-                  alt=""
-                  aria-hidden="true"
-                  fetchpriority="low"
-                  width="340"
-                  height="390"
-                  style={{
-                    filter: 'drop-shadow(4px 0 0 rgba(197,179,150,0.75)) drop-shadow(-4px 0 0 rgba(15,15,15,0.85))',
-                  }}
-                  className={`pointer-events-none absolute inset-0 w-full h-full object-cover object-center opacity-0 will-change-transform ${
-                    isEasterEggLocked ? 'glitch-permanent-slice-1' : ''
-                  }`}
-                />
+                    {/* 3. Horizontal Glitch Slice — Top Band */}
+                    <img
+                      ref={sliceTopRef}
+                      src={isEasterEggLocked ? primaryPortraitSrc : glitchPortraitSrc}
+                      alt=""
+                      aria-hidden="true"
+                      fetchPriority="low"
+                      decoding="async"
+                      width="340"
+                      height="390"
+                      style={{
+                        filter: 'drop-shadow(4px 0 0 rgba(197,179,150,0.75)) drop-shadow(-4px 0 0 rgba(15,15,15,0.85))',
+                      }}
+                      className={`pointer-events-none absolute inset-0 w-full h-full object-cover object-center opacity-0 ${
+                        isEasterEggLocked ? 'glitch-permanent-slice-1' : ''
+                      }`}
+                    />
 
-                {/* 4. Horizontal Glitch Slice — Middle Band */}
-                <img
-                  ref={sliceMidRef}
-                  src={isEasterEggLocked ? anzLogoUrl : glitchPortraitSrc}
-                  alt=""
-                  aria-hidden="true"
-                  fetchpriority="low"
-                  width="340"
-                  height="390"
-                  style={{
-                    filter: 'drop-shadow(-5px 0 0 rgba(237,234,228,0.7)) drop-shadow(4px 0 0 rgba(197,179,150,0.7))',
-                  }}
-                  className={`pointer-events-none absolute inset-0 w-full h-full object-cover object-center opacity-0 will-change-transform ${
-                    isEasterEggLocked ? 'glitch-permanent-slice-2' : ''
-                  }`}
-                />
+                    {/* 4. Horizontal Glitch Slice — Middle Band */}
+                    <img
+                      ref={sliceMidRef}
+                      src={isEasterEggLocked ? anzLogoUrl : glitchPortraitSrc}
+                      alt=""
+                      aria-hidden="true"
+                      fetchPriority="low"
+                      decoding="async"
+                      width="340"
+                      height="390"
+                      style={{
+                        filter: 'drop-shadow(-5px 0 0 rgba(237,234,228,0.7)) drop-shadow(4px 0 0 rgba(197,179,150,0.7))',
+                      }}
+                      className={`pointer-events-none absolute inset-0 w-full h-full object-cover object-center opacity-0 ${
+                        isEasterEggLocked ? 'glitch-permanent-slice-2' : ''
+                      }`}
+                    />
 
-                {/* 5. Horizontal Glitch Slice — Bottom Band */}
-                <img
-                  ref={sliceBotRef}
-                  src={glitchPortraitSrc}
-                  alt=""
-                  aria-hidden="true"
-                  fetchpriority="low"
-                  width="340"
-                  height="390"
-                  style={{
-                    filter: 'drop-shadow(5px 0 0 rgba(197,179,150,0.8))',
-                  }}
-                  className="pointer-events-none absolute inset-0 w-full h-full object-cover object-center opacity-0 will-change-transform"
-                />
+                    {/* 5. Horizontal Glitch Slice — Bottom Band */}
+                    <img
+                      ref={sliceBotRef}
+                      src={glitchPortraitSrc}
+                      alt=""
+                      aria-hidden="true"
+                      fetchPriority="low"
+                      decoding="async"
+                      width="340"
+                      height="390"
+                      style={{
+                        filter: 'drop-shadow(5px 0 0 rgba(197,179,150,0.8))',
+                      }}
+                      className="pointer-events-none absolute inset-0 w-full h-full object-cover object-center opacity-0"
+                    />
+                  </>
+                )}
 
                 {/* 6. Digital Scanline & Signal Tear Overlay */}
                 <div
@@ -707,7 +625,7 @@ export default function HeroSection({
                 />
 
                 {/* Bottom Card Overlay (Flat Matte Bar) */}
-                <div className="absolute bottom-0 inset-x-0 z-30 bg-[#141414]/95 border-t border-[#262626] p-4 flex items-end justify-between">
+                <figcaption className="pointer-events-none absolute bottom-0 inset-x-0 z-30 bg-[#141414]/95 border-t border-[#262626] p-4 flex items-end justify-between">
                   <div>
                     <span className="block font-mono-telemetry text-[10px] text-[#C5B396] uppercase tracking-widest mb-1">
                       {isEasterEggLocked
@@ -724,12 +642,19 @@ export default function HeroSection({
                     </p>
                   </div>
                   <span className="inline-flex items-center gap-1.5 px-2 py-1 bg-[#1A1A1A] border border-[#262626] font-mono-telemetry text-[10px] text-[#EDEAE4]">
-                    <img src={PROFILE_DATA.logoUrl} alt="ANZ" className="w-3.5 h-3.5 object-cover rounded-sm" />
+                    <img
+                      src={badgeLogoUrl}
+                      alt="ANZ"
+                      width="14"
+                      height="14"
+                      decoding="async"
+                      className="w-3.5 h-3.5 object-cover rounded-sm"
+                    />
                     <span>{PROFILE_DATA.monogram}</span>
                   </span>
-                </div>
+                </figcaption>
               </div>
-            </div>
+            </figure>
           </div>
 
           {/* Right Column: Clean Summary Specs */}

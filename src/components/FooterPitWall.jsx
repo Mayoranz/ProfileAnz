@@ -80,7 +80,7 @@ export default function FooterPitWall() {
                 </h2>
               </div>
               <p className="text-[#8E8A82] text-sm sm:text-base leading-relaxed">
-                Hubungi <strong className="text-[#EDEAE4]">{PROFILE_DATA.fullName} ({PROFILE_DATA.handle})</strong> untuk kolaborasi pengembangan Web Full-Stack, aplikasi Mobile Flutter, maupun proyek fotografi & visual.
+                Hubungi <strong className="text-[#EDEAE4]">{PROFILE_DATA.fullName} (Andhika Noor / {PROFILE_DATA.handle} / {PROFILE_DATA.monogram})</strong> untuk kolaborasi pengembangan Web Full-Stack, aplikasi Mobile Flutter, maupun proyek fotografi &amp; visual.
               </p>
             </div>
 
@@ -100,7 +100,7 @@ export default function FooterPitWall() {
                 <a
                   href={PROFILE_DATA.socials.github}
                   target="_blank"
-                  rel="noopener noreferrer"
+                  rel="me noopener noreferrer"
                   className="inline-flex items-center justify-center gap-2 px-5 py-3 rounded-md bg-[#1A1A1A] hover:border-[#C5B396] border border-[#262626] text-[#EDEAE4] font-mono-telemetry text-xs uppercase tracking-wider transition-all duration-300 hover:-translate-y-0.5"
                 >
                   <Github className="w-4 h-4 text-[#C5B396]" />
@@ -110,7 +110,7 @@ export default function FooterPitWall() {
                 <a
                   href={PROFILE_DATA.socials.instagram}
                   target="_blank"
-                  rel="noopener noreferrer"
+                  rel="me noopener noreferrer"
                   className="inline-flex items-center justify-center gap-2 px-5 py-3 rounded-md bg-[#1A1A1A] hover:border-[#C5B396] border border-[#262626] text-[#EDEAE4] font-mono-telemetry text-xs uppercase tracking-wider transition-all duration-300 hover:-translate-y-0.5"
                 >
                   <Instagram className="w-4 h-4 text-[#C5B396]" />
@@ -125,10 +125,18 @@ export default function FooterPitWall() {
         <div className="flex flex-col md:flex-row items-center justify-between gap-6 border-t border-[#262626] pt-8 font-mono-telemetry text-xs text-[#8E8A82]">
           <div className="flex items-center gap-3">
             <div className="w-7 h-7 rounded bg-[#0F0F0F] border border-[#262626] overflow-hidden flex items-center justify-center shrink-0">
-              <img src={PROFILE_DATA.logoUrl} alt="ANZ" className="w-full h-full object-cover" />
+              <img
+                src={PROFILE_DATA.badgeLogoUrl || PROFILE_DATA.logoUrl}
+                alt="Logo ANZ — Andhika Noor Hidayat (Mayoranz)"
+                width="28"
+                height="28"
+                loading="lazy"
+                decoding="async"
+                className="w-full h-full object-cover"
+              />
             </div>
             <span>
-              © {new Date().getFullYear()} {PROFILE_DATA.fullName}. All Rights Reserved.
+              © {new Date().getFullYear()} {PROFILE_DATA.fullName} ({PROFILE_DATA.handle} / {PROFILE_DATA.monogram}). All Rights Reserved.
             </span>
           </div>
 

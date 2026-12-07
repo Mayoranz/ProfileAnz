@@ -1,0 +1,24 @@
+{
+  "name": "Andhika Noor Hidayat — Mayoranz (ANZ) Portfolio",
+  "short_name": "ANZ // Mayoranz",
+  "description": "Portofolio resmi Andhika Noor Hidayat (Andhika Noor / Mayoranz / ANZ) — Full-Stack Web Developer, Flutter Mobile Developer, & Creative Technologist dari SMKN 1 Cianjur.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#0F0F0F",
+  "theme_color": "#0F0F0F",
+  "lang": "id-ID",
+  "icons": [
+    {
+      "src": "/anz-logo.jpg",
+      "sizes": "192x192",
+      "type": "image/jpeg",
+      "purpose": "any"
+    },
+    {
+      "src": "/anz-logo.jpg",
+      "sizes": "512x512",
+      "type": "image/jpeg",
+      "purpose": "any"
+    }
+  ]
+}

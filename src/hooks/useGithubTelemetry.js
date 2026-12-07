@@ -1,5 +1,5 @@
 import { useState, useEffect } from 'react';
-import { PROFILE_DATA } from '../data/portfolioData';
+import { PROFILE_DATA } from '../data/profileData';
 
 export function useGithubTelemetry(username = 'Mayoranz') {
   const [telemetry, setTelemetry] = useState({
@@ -30,7 +30,7 @@ export function useGithubTelemetry(username = 'Mayoranz') {
       try {
         const [userRes, reposRes] = await Promise.all([
           fetch(`https://api.github.com/users/${username}`),
-          fetch(`https://api.github.com/users/${username}/repos?per_page=100&sort=updated`),
+          fetch(`https://api.github.com/users/${username}/repos?per_page=30&sort=updated`),
         ]);
 
         if (!userRes.ok || !reposRes.ok) {
@@ -74,7 +74,7 @@ export function useGithubTelemetry(username = 'Mayoranz') {
           user: {
             login: userData.login || PROFILE_DATA.handle,
             name: userData.name || PROFILE_DATA.fullName,
-            avatar_url: userData.avatar_url || PROFILE_DATA.avatarUrl,
+            avatar_url: PROFILE_DATA.avatarUrl,
             public_repos: userData.public_repos ?? PROFILE_DATA.stats.publicRepos,
             followers: userData.followers ?? PROFILE_DATA.stats.followers,
             following: userData.following ?? PROFILE_DATA.stats.following,
@@ -91,10 +91,21 @@ export function useGithubTelemetry(username = 'Mayoranz') {
       }
     }
 
-    fetchTelemetry();
+    // Defer non-critical GitHub telemetry fetch until after scroll or settled idle
+    let timeoutId;
+    const triggerFetch = () => {
+      if (timeoutId) clearTimeout(timeoutId);
+      window.removeEventListener('scroll', triggerFetch);
+      if (isMounted) fetchTelemetry();
+    };
+
+    window.addEventListener('scroll', triggerFetch, { once: true, passive: true });
+    timeoutId = setTimeout(triggerFetch, 5000);
 
     return () => {
       isMounted = false;
+      window.removeEventListener('scroll', triggerFetch);
+      if (timeoutId) clearTimeout(timeoutId);
     };
   }, [username]);
 

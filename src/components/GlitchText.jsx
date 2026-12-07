@@ -1,7 +1,11 @@
 import React, { useEffect, useRef, useState, useCallback } from 'react';
-import gsap from 'gsap';
 
 const ERROR_GLYPHS = '01X/#_█Ø749ERR//';
+
+function randomStep(min, max, step = 150) {
+  const steps = Math.max(1, Math.floor((max - min) / step));
+  return min + Math.floor(Math.random() * (steps + 1)) * step;
+}
 
 export default function GlitchText({
   text,
@@ -20,7 +24,7 @@ export default function GlitchText({
   const prevTextRef = useRef(text);
   const prevTriggerRef = useRef(triggerKey);
 
-  // Short occasional partial-character error glitch
+  // Short occasional partial-character error glitch (CSS/timer driven, zero GSAP)
   const runMicroGlitch = useCallback(() => {
     if (!elRef.current || isAnimatingRef.current || !text) return;
     isAnimatingRef.current = true;
@@ -40,47 +44,30 @@ export default function GlitchText({
         })
         .join('');
 
-    const tl = gsap.timeline({
-      onComplete: () => {
-        setDisplayText(text);
-        setIsGlitching(false);
-        if (elRef.current) {
-          gsap.set(elRef.current, { x: 0, skewX: 0 });
-        }
-        isAnimatingRef.current = false;
-      },
-    });
+    const frames = [
+      { text: corruptSome(total > 10 ? 0.25 : 0.4), tx: '-3px', sk: '-5deg', delay: 45 },
+      { text: corruptSome(total > 10 ? 0.35 : 0.5), tx: '4px', sk: '4deg', delay: 95 },
+      { text: text, tx: '-2px', sk: '0deg', delay: 140 },
+      { text: corruptSome(0.2), tx: '3px', sk: '-3deg', delay: 185 },
+      { text: text, tx: '0px', sk: '0deg', delay: 230, done: true },
+    ];
 
-    tl.to(elRef.current, {
-      x: -4,
-      skewX: -5,
-      duration: 0.04,
-      onStart: () => setDisplayText(corruptSome(total > 10 ? 0.25 : 0.4)),
-    })
-      .to(elRef.current, {
-        x: 5,
-        skewX: 4,
-        duration: 0.05,
-        onStart: () => setDisplayText(corruptSome(total > 10 ? 0.35 : 0.5)),
-      })
-      .to(elRef.current, {
-        x: -2,
-        skewX: 0,
-        duration: 0.04,
-        onStart: () => setDisplayText(text),
-      })
-      .to(elRef.current, {
-        x: 3,
-        skewX: -3,
-        duration: 0.04,
-        onStart: () => setDisplayText(corruptSome(0.2)),
-      })
-      .to(elRef.current, {
-        x: 0,
-        skewX: 0,
-        duration: 0.04,
-        onStart: () => setDisplayText(text),
-      });
+    const timers = frames.map((f) =>
+      setTimeout(() => {
+        setDisplayText(f.text);
+        if (elRef.current) {
+          elRef.current.style.transform = f.done
+            ? ''
+            : `translate3d(${f.tx}, 0, 0) skewX(${f.sk})`;
+        }
+        if (f.done) {
+          setIsGlitching(false);
+          isAnimatingRef.current = false;
+        }
+      }, f.delay)
+    );
+
+    return () => timers.forEach(clearTimeout);
   }, [text]);
 
   // Full scramble transition when text or triggerKey changes (e.g., ON TRACK <-> OFF TRACK)
@@ -93,52 +80,35 @@ export default function GlitchText({
     setIsGlitching(true);
 
     const chars = String(targetStr).split('');
-    const progressObj = { p: 0 };
+    const steps = 8;
+    let step = 0;
 
-    const tl = gsap.timeline({
-      onComplete: () => {
+    const intervalId = setInterval(() => {
+      step += 1;
+      const progress = step / steps;
+      const revealCount = Math.floor(progress * chars.length);
+      const next = chars
+        .map((ch, idx) => {
+          if (ch === ' ') return ' ';
+          if (idx < revealCount) return ch;
+          return ERROR_GLYPHS[Math.floor(Math.random() * ERROR_GLYPHS.length)];
+        })
+        .join('');
+      setDisplayText(next);
+
+      if (elRef.current) {
+        const offset = (step % 2 === 0 ? 1 : -1) * (6 - Math.floor(progress * 5));
+        elRef.current.style.transform =
+          step >= steps ? '' : `translate3d(${offset}px, 0, 0) skewX(${offset}deg)`;
+      }
+
+      if (step >= steps) {
+        clearInterval(intervalId);
         setDisplayText(targetStr);
         setIsGlitching(false);
-        if (elRef.current) {
-          gsap.set(elRef.current, { x: 0, skewX: 0 });
-        }
         isAnimatingRef.current = false;
-      },
-    });
-
-    tl.to(
-      progressObj,
-      {
-        p: 1,
-        duration: 0.42,
-        ease: 'power2.out',
-        onUpdate: () => {
-          const revealCount = Math.floor(progressObj.p * chars.length);
-          const next = chars
-            .map((ch, idx) => {
-              if (ch === ' ') return ' ';
-              if (idx < revealCount) return ch;
-              return ERROR_GLYPHS[Math.floor(Math.random() * ERROR_GLYPHS.length)];
-            })
-            .join('');
-          setDisplayText(next);
-        },
-      },
-      0
-    )
-      .to(
-        elRef.current,
-        {
-          keyframes: [
-            { x: -7, skewX: -8, duration: 0.06 },
-            { x: 8, skewX: 6, duration: 0.06 },
-            { x: -5, skewX: -4, duration: 0.06 },
-            { x: 4, skewX: 3, duration: 0.06 },
-            { x: 0, skewX: 0, duration: 0.08 },
-          ],
-        },
-        0
-      );
+      }
+    }, 45);
   }, []);
 
   // Watch for text or triggerKey change
@@ -158,7 +128,7 @@ export default function GlitchText({
     let cancelled = false;
 
     const schedule = () => {
-      const delay = gsap.utils.random(minDelay, maxDelay, 150);
+      const delay = randomStep(minDelay, maxDelay, 150);
       timerId = setTimeout(() => {
         if (cancelled) return;
         runMicroGlitch();
@@ -174,13 +144,17 @@ export default function GlitchText({
   }, [periodic, minDelay, maxDelay, runMicroGlitch]);
 
   return (
-    <Tag
-      ref={elRef}
-      data-text={displayText}
-      onMouseEnter={glitchOnHover ? runMicroGlitch : undefined}
-      className={`editorial-glitch-text ${isGlitching ? 'is-glitching' : ''} ${className}`}
-    >
-      {displayText}
+    <Tag className="inline">
+      <span className="sr-only">{text}</span>
+      <span
+        ref={elRef}
+        aria-hidden="true"
+        data-text={displayText}
+        onMouseEnter={glitchOnHover ? runMicroGlitch : undefined}
+        className={`editorial-glitch-text ${isGlitching ? 'is-glitching' : ''} ${className}`}
+      >
+        {displayText}
+      </span>
     </Tag>
   );
 }

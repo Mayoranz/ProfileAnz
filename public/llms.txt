@@ -1,0 +1,26 @@
+# Andhika Noor Hidayat (Mayoranz / ANZ)
+
+> Official portfolio of **Andhika Noor Hidayat** (also known as **Andhika Noor**, **Mayoranz**, and **ANZ**), a Full-Stack Web Developer, Mobile App Developer, and Creative Technologist based in Cianjur, West Java, Indonesia (SMKN 1 Cianjur — PPLG).
+
+## Official Links
+- [Official Portfolio Website](https://andhika-mu.vercel.app/): Interactive portfolio showcasing full-stack projects, Flutter mobile apps, photography, and credentials.
+- [GitHub Profile (@Mayoranz)](https://github.com/Mayoranz): Source code repositories, open-source projects, and coding exercises.
+- [Instagram (@mayoranz)](https://www.instagram.com/mayoranz/): Photography and creative visual highlights.
+- [TOEIC Official Score Certificate (PDF)](https://andhika-mu.vercel.app/certificates/toeic-andhika-noor-hidayat.pdf): Official ETS TOEIC Listening & Reading Score Certificate (Total Score 550 / 990).
+
+## Identity & Aliases
+- Full Name: Andhika Noor Hidayat
+- Short Name: Andhika Noor
+- Handle / Alias: Mayoranz
+- Monogram / Brand: ANZ
+- Education: SMKN 1 Cianjur — PPLG (Pengembangan Perangkat Lunak dan Gim)
+- Location: Cianjur, Jawa Barat, Indonesia
+- Email: hidayatandhika4@gmail.com
+
+## Featured Projects
+- [TIKTIK Event Ticketing Platform](https://github.com/Mayoranz/tiktik): Full-stack ticketing with Laravel Sanctum, React, Midtrans API, and QR scanner.
+- [Ku-Money SaaS Finance API](https://github.com/Mayoranz/ku-money): RESTful API using Node.js, Express, MongoDB, and Xendit SDK.
+- [Wanagement Business & Order Suite](https://github.com/Mayoranz/wanagement): Next.js, TypeScript, Prisma ORM, and MongoDB.
+- [ZiePoint Student Point Mobile App](https://github.com/Mayoranz/ziepoint_app): Multi-role Flutter & Dart mobile app.
+- [appMuslim Ibadah Companion](https://github.com/Mayoranz/appMuslim): Flutter MVVM digital Qur'an, prayer times, and Qibla app.
+- [GTR-MBG 3D Automotive Showcase](https://github.com/Mayoranz/GTR-MBG): Interactive React + Framer Motion + Blender 3D showcase.

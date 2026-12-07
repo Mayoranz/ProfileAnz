@@ -1,29 +1,10 @@
-import React, { useEffect, useRef } from 'react';
-import gsap from 'gsap';
+import React from 'react';
 import { Github, ArrowUpRight, Terminal, Camera } from 'lucide-react';
-import { PROFILE_DATA } from '../data/portfolioData';
+import { PROFILE_DATA } from '../data/profileData';
 import GlitchText from './GlitchText';
 
 export default function Navbar({ trackMode, setTrackMode }) {
   const isOnTrack = trackMode === 'ON TRACK';
-  const navBarRef = useRef(null);
-
-  useEffect(() => {
-    const ctx = gsap.context(() => {
-      gsap.fromTo(
-        navBarRef.current,
-        { y: -32, autoAlpha: 0 },
-        {
-          y: 0,
-          autoAlpha: 1,
-          duration: 0.9,
-          delay: 1.4,
-          ease: 'power3.out',
-        }
-      );
-    });
-    return () => ctx.revert();
-  }, []);
 
   const handleModeSwitch = (mode) => {
     setTrackMode(mode);
@@ -32,21 +13,20 @@ export default function Navbar({ trackMode, setTrackMode }) {
   return (
     <header className="fixed top-0 left-0 right-0 z-50 px-4 sm:px-8 pt-4 pointer-events-none">
       <div
-        ref={navBarRef}
         className="max-w-7xl mx-auto flex items-center justify-between gap-3 bg-[#141414]/95 backdrop-blur-md border border-[#262626] rounded-lg px-4 py-2.5 pointer-events-auto"
       >
         {/* Brand Monogram / Logo */}
         <a
           href="#top"
           className="group flex items-center gap-3 focus:outline-none"
-          aria-label="Mayoranz Home"
         >
           <div className="relative flex items-center justify-center w-10 h-10 rounded-md bg-[#0F0F0F] border border-[#262626] group-hover:border-[#C5B396] overflow-hidden transition-colors shrink-0">
             <img
-              src={PROFILE_DATA.logoUrl}
-              alt="ANZ Logo"
+              src={PROFILE_DATA.badgeLogoUrl || PROFILE_DATA.logoUrl}
+              alt="ANZ Logo — Andhika Noor Hidayat (Mayoranz)"
               width="40"
               height="40"
+              decoding="async"
               className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
             />
           </div>
@@ -125,12 +105,13 @@ export default function Navbar({ trackMode, setTrackMode }) {
           <a
             href={PROFILE_DATA.socials.github}
             target="_blank"
-            rel="noopener noreferrer"
+            rel="me noopener noreferrer"
+            aria-label="Profil GitHub Mayoranz"
             className="flex items-center gap-2 bg-[#1A1A1A] hover:bg-[#C5B396] text-[#EDEAE4] hover:text-[#0F0F0F] border border-[#262626] hover:border-[#C5B396] px-3.5 py-2 rounded-md font-mono-telemetry text-xs uppercase tracking-wider transition-colors"
           >
-            <Github className="w-3.5 h-3.5" />
+            <Github className="w-3.5 h-3.5" aria-hidden="true" />
             <span className="hidden md:inline">@Mayoranz</span>
-            <ArrowUpRight className="w-3.5 h-3.5" />
+            <ArrowUpRight className="w-3.5 h-3.5" aria-hidden="true" />
           </a>
         </div>
       </div>

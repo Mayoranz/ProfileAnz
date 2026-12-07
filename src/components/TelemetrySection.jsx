@@ -142,7 +142,7 @@ export default function TelemetrySection({ telemetry }) {
           <a
             href={PROFILE_DATA.socials.github}
             target="_blank"
-            rel="noopener noreferrer"
+            rel="me noopener noreferrer"
             className="inline-flex items-center gap-2.5 px-5 py-3 rounded-md bg-[#141414] hover:bg-[#C5B396] text-[#EDEAE4] hover:text-[#0F0F0F] border border-[#262626] font-mono-telemetry text-xs uppercase tracking-wider transition-all duration-300 hover:-translate-y-0.5 self-start lg:self-end"
           >
             <Github className="w-4 h-4" />

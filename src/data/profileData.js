@@ -1,0 +1,36 @@
+export const PROFILE_DATA = {
+  fullName: 'Andhika Noor Hidayat',
+  handle: 'MAYORANZ',
+  monogram: 'ANZ',
+  logoUrl: '/anz-logo.webp',
+  badgeLogoUrl: '/anz-logo-80.webp',
+  tagline: 'FULL-STACK DEVELOPER // MOBILE APP ENTHUSIAST // PHOTOGRAPHER',
+  shortBio:
+    'Building high-velocity web & mobile applications one commit at a time. Turning coffee into clean architecture, interactive interfaces, and creative digital experiences.',
+  school: 'SMKN 1 Cianjur',
+  major: 'PPLG (Pengembangan Perangkat Lunak dan Gim)',
+  location: 'Cianjur, West Java, Indonesia 🇮🇩',
+  coordinates: '6.8222° S, 107.1425° E',
+  status: 'ON THE GRID // OPEN FOR COLLABORATION',
+  funFact: 'I turn coffee into production code & interactive visuals.',
+  formalPhotoUrl: '/andhika-profile-680.webp',
+  formalPhotoSrcSet: '/andhika-profile-360.webp 360w, /andhika-profile-680.webp 680w',
+  avatarUrl: '/github-avatar.webp',
+  altPortraitUrl:
+    'https://raw.githubusercontent.com/Mayoranz/WebProfile/main/photo%20profile.jpg',
+  socials: {
+    github: 'https://github.com/Mayoranz',
+    instagram: 'https://www.instagram.com/mayoranz/',
+    email: 'mailto:hidayatandhika4@gmail.com',
+    emailRaw: 'hidayatandhika4@gmail.com',
+    altEmailRaw: 'AndhikaNoorHidayat2@Gmail.com',
+  },
+  stats: {
+    publicRepos: 26,
+    totalProjectsTracked: 31,
+    followers: 12,
+    following: 18,
+    joinedYear: 2024,
+    coffeeToCodeRatio: '99.4%',
+  },
+};

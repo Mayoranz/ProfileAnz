@@ -16,8 +16,6 @@ gsap.registerPlugin(ScrollTrigger);
 
 const CERT_CATEGORIES = [
   'SEMUA SERTIFIKAT',
-  'SERTIFIKASI TEKNIS',
-  'KOMPETISI & PENGHARGAAN',
   'AKADEMIK & KOMPETENSI',
 ];
 
@@ -124,7 +122,10 @@ export default function TrophyCabinet({ onSelectCertificate }) {
                 maxDelay={7900}
               />
               <span>—</span>
-              <span>{CERTIFICATES_DATA.length} VERIFIED CREDENTIALS</span>
+              <span>
+                {CERTIFICATES_DATA.length}{' '}
+                {CERTIFICATES_DATA.length === 1 ? 'VERIFIED CREDENTIAL' : 'VERIFIED CREDENTIALS'}
+              </span>
             </div>
             <div className="overflow-hidden">
               <h2
@@ -189,62 +190,82 @@ export default function TrophyCabinet({ onSelectCertificate }) {
         </div>
 
         {/* Certificates Grid */}
-        <div ref={gridRef} className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-          {filteredCertificates.map((cert) => (
-            <article
-              key={cert.id}
-              onClick={() => onSelectCertificate(cert)}
-              className="cert-anim-card group bg-[#141414] border border-[#262626] hover:border-[#C5B396] hover:-translate-y-1.5 rounded-lg overflow-hidden flex flex-col justify-between transition-all duration-300 cursor-pointer"
-            >
-              {/* Certificate Visual Preview Frame */}
-              <div>
-                <div className="relative aspect-[16/11] bg-[#0A0A0A] border-b border-[#262626] overflow-hidden">
-                  {cert.imageUrl ? (
-                    <img
-                      src={cert.imageUrl}
-                      alt={cert.title}
-                      loading="lazy"
-                      width="480"
-                      height="330"
-                      className="w-full h-full object-cover object-center transition-transform duration-500 ease-out group-hover:scale-[1.04]"
-                    />
-                  ) : (
-                    <div className="w-full h-full p-5 flex flex-col justify-between bg-[#141414] relative">
-                      <div className="flex items-center justify-between">
-                        <span className="font-mono-telemetry text-[10px] uppercase tracking-widest text-[#C5B396] border border-[#262626] bg-[#1A1A1A] px-2.5 py-0.5 rounded">
-                          OFFICIAL CERTIFICATE
-                        </span>
-                        <Award className="w-6 h-6 text-[#C5B396]" />
-                      </div>
+        {filteredCertificates.length === 0 ? (
+          <div className="text-center py-16 border border-[#262626] rounded-lg bg-[#141414]">
+            <Award className="w-8 h-8 text-[#8E8A82] mx-auto mb-3" />
+            <p className="font-mono-telemetry text-xs uppercase tracking-widest text-[#8E8A82]">
+              Tidak ada sertifikat dalam kategori ini
+            </p>
+          </div>
+        ) : (
+          <div
+            ref={gridRef}
+            className={
+              filteredCertificates.length === 1
+                ? 'max-w-2xl mx-auto'
+                : 'grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6'
+            }
+          >
+            {filteredCertificates.map((cert) => (
+              <article
+                key={cert.id}
+                onClick={() => onSelectCertificate(cert)}
+                className="cert-anim-card group bg-[#141414] border border-[#262626] hover:border-[#C5B396] hover:-translate-y-1.5 rounded-lg overflow-hidden flex flex-col justify-between transition-all duration-300 cursor-pointer shadow-lg"
+              >
+                {/* Certificate Visual Preview Frame */}
+                <div>
+                  <div className="relative aspect-[16/11] bg-[#0A0A0A] border-b border-[#262626] overflow-hidden">
+                    {cert.imageUrl ? (
+                      <img
+                        src={cert.imageUrl}
+                        alt={`${cert.title} — Andhika Noor Hidayat (Mayoranz / ANZ)`}
+                        loading="lazy"
+                        width="480"
+                        height="330"
+                        className="w-full h-full object-cover object-top transition-transform duration-500 ease-out group-hover:scale-[1.04]"
+                      />
+                    ) : (
+                      <div className="w-full h-full p-5 flex flex-col justify-between bg-[#141414] relative">
+                        <div className="flex items-center justify-between">
+                          <span className="font-mono-telemetry text-[10px] uppercase tracking-widest text-[#C5B396] border border-[#262626] bg-[#1A1A1A] px-2.5 py-0.5 rounded">
+                            OFFICIAL CERTIFICATE
+                          </span>
+                          <Award className="w-6 h-6 text-[#C5B396]" />
+                        </div>
 
-                      <div className="my-auto py-2">
-                        <p className="font-mono-telemetry text-[10px] text-[#8E8A82] uppercase tracking-widest">
-                          PRESENTED TO
-                        </p>
-                        <p className="font-display text-2xl text-[#EDEAE4] uppercase tracking-wide">
-                          {PROFILE_DATA.fullName}
-                        </p>
-                        <p className="font-mono-telemetry text-[11px] text-[#C5B396] truncate mt-0.5">
-                          {cert.issuer}
-                        </p>
-                      </div>
+                        <div className="my-auto py-2">
+                          <p className="font-mono-telemetry text-[10px] text-[#8E8A82] uppercase tracking-widest">
+                            PRESENTED TO
+                          </p>
+                          <p className="font-display text-2xl text-[#EDEAE4] uppercase tracking-wide">
+                            {PROFILE_DATA.fullName}
+                          </p>
+                          <p className="font-mono-telemetry text-[11px] text-[#C5B396] truncate mt-0.5">
+                            {cert.issuer}
+                          </p>
+                        </div>
 
-                      <div className="flex items-center justify-between text-[10px] font-mono-telemetry text-[#8E8A82] border-t border-[#262626] pt-2">
-                        <span>ID: {cert.credentialId}</span>
-                        <span className="text-[#C5B396] flex items-center gap-1">
-                          <ShieldCheck className="w-3.5 h-3.5" /> VERIFIED
-                        </span>
+                        <div className="flex items-center justify-between text-[10px] font-mono-telemetry text-[#8E8A82] border-t border-[#262626] pt-2">
+                          <span>ID: {cert.credentialId}</span>
+                          <span className="text-[#C5B396] flex items-center gap-1">
+                            <ShieldCheck className="w-3.5 h-3.5" /> VERIFIED
+                          </span>
+                        </div>
                       </div>
+                    )}
+
+                    {/* Top Index Badge & Score Pill */}
+                    <div className="absolute top-3 left-3 flex items-center gap-2">
+                      <span className="px-2.5 py-1 rounded bg-[#141414]/95 border border-[#262626] font-mono-telemetry text-[11px] font-bold text-[#C5B396]">
+                        {cert.code}
+                      </span>
+                      {cert.score && (
+                        <span className="px-2.5 py-1 rounded bg-[#0F0F0F]/95 border border-[#C5B396]/60 font-mono-telemetry text-[11px] font-bold text-[#C5B396] shadow-sm">
+                          SKOR: {cert.score}
+                        </span>
+                      )}
                     </div>
-                  )}
-
-                  {/* Top Index Badge */}
-                  <div className="absolute top-3 left-3">
-                    <span className="px-2.5 py-1 rounded bg-[#141414]/95 border border-[#262626] font-mono-telemetry text-[11px] font-bold text-[#C5B396]">
-                      {cert.code}
-                    </span>
                   </div>
-                </div>
 
                 {/* Card Body */}
                 <div className="p-6">
@@ -298,10 +319,11 @@ export default function TrophyCabinet({ onSelectCertificate }) {
                         href={cert.pdfUrl}
                         target="_blank"
                         rel="noopener noreferrer"
+                        aria-label={`Buka File PDF ${cert.title}`}
                         title="Buka File PDF Sertifikat Asli"
                         className="p-1.5 rounded bg-[#1A1A1A] hover:bg-[#C5B396] text-[#EDEAE4] hover:text-[#0F0F0F] border border-[#262626] transition-colors"
                       >
-                        <FileText className="w-3.5 h-3.5" />
+                        <FileText className="w-3.5 h-3.5" aria-hidden="true" />
                       </a>
                     )}
                     {cert.credentialUrl && (
@@ -309,10 +331,11 @@ export default function TrophyCabinet({ onSelectCertificate }) {
                         href={cert.credentialUrl}
                         target="_blank"
                         rel="noopener noreferrer"
-                        title="Verifikasi Sertifikat di Dicoding"
+                        aria-label={`Verifikasi ${cert.title}`}
+                        title="Website Resmi ETS TOEIC"
                         className="p-1.5 rounded bg-[#1A1A1A] hover:bg-[#EDEAE4] text-[#8E8A82] hover:text-[#0F0F0F] border border-[#262626] transition-colors"
                       >
-                        <ExternalLink className="w-3.5 h-3.5" />
+                        <ExternalLink className="w-3.5 h-3.5" aria-hidden="true" />
                       </a>
                     )}
                   </div>
@@ -320,7 +343,8 @@ export default function TrophyCabinet({ onSelectCertificate }) {
               </div>
             </article>
           ))}
-        </div>
+          </div>
+        )}
       </div>
     </section>
   );
