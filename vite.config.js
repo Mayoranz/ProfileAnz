@@ -66,20 +66,27 @@ export default defineConfig(({ isSsrBuild }) => ({
   plugins: isSsrBuild
     ? [react(), tailwindcss()]
     : [react(), tailwindcss(), inlineCssPlugin()],
+  resolve: {
+    alias: [
+      { find: 'react-dom/client', replacement: 'preact/compat/client' },
+      { find: 'react-dom/server', replacement: 'preact/compat/server' },
+      { find: 'react-dom/test-utils', replacement: 'preact/test-utils' },
+      { find: 'react-dom', replacement: 'preact/compat' },
+      { find: 'react/jsx-runtime', replacement: 'preact/jsx-runtime' },
+      { find: 'react/jsx-dev-runtime', replacement: 'preact/jsx-dev-runtime' },
+      { find: 'react/compiler-runtime', replacement: 'preact/compat/compiler-runtime' },
+      { find: 'react', replacement: 'preact/compat' },
+      { find: 'scheduler', replacement: 'preact/compat/scheduler' },
+    ],
+  },
+  ssr: {
+    noExternal: ['lucide-react'],
+  },
   build: {
     target: 'es2020',
     cssCodeSplit: false,
     cssMinify: true,
     minify: 'esbuild',
-    rollupOptions: isSsrBuild
-      ? {}
-      : {
-          output: {
-            manualChunks: {
-              'vendor-react': ['react', 'react-dom', 'react-dom/client', 'scheduler'],
-            },
-          },
-        },
   },
   server: {
     watch: {
