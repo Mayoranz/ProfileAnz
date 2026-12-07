@@ -480,13 +480,6 @@ export default function HeroSection({
                       ? `Ganti foto profil GitHub Mayoranz (${clickCount}/10)`
                       : 'Ubah foto utama ke profil GitHub Mayoranz'
                   }
-                  title={
-                    isEasterEggLocked
-                      ? 'EASTER EGG // ANZ EMBLEM LOCKED (PERMANENT GLITCH)'
-                      : isLockedToGithub
-                      ? `Klik lagi untuk Easter Egg (${clickCount}/10)`
-                      : 'Klik untuk beralih ke foto profil GitHub'
-                  }
                   className={`absolute inset-0 z-40 w-full h-full bg-transparent focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#C5B396] ${
                     isEasterEggLocked ? 'cursor-not-allowed' : 'cursor-pointer'
                   }`}
