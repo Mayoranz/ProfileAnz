@@ -20,4 +20,4 @@ Allow: /
 User-agent: PerplexityBot
 Allow: /
 
-Sitemap: https://andhika-mu.vercel.app/sitemap.xml
+Sitemap: https://andhika.mayoranz.my.id/sitemap.xml

@@ -4,28 +4,28 @@
   xmlns:image="http://www.google.com/schemas/sitemap-image/1.1"
 >
   <url>
-    <loc>https://andhika-mu.vercel.app/</loc>
+    <loc>https://andhika.mayoranz.my.id/</loc>
     <lastmod>2026-12-07</lastmod>
     <changefreq>weekly</changefreq>
     <priority>1.0</priority>
     <image:image>
-      <image:loc>https://andhika-mu.vercel.app/andhika-profile.jpg</image:loc>
+      <image:loc>https://andhika.mayoranz.my.id/andhika-profile.jpg</image:loc>
       <image:title>Andhika Noor Hidayat (Mayoranz / ANZ) — Full-Stack Web &amp; Mobile Developer</image:title>
       <image:caption>Foto profil resmi Andhika Noor Hidayat (Andhika Noor / Mayoranz / ANZ), developer dari SMKN 1 Cianjur PPLG.</image:caption>
     </image:image>
     <image:image>
-      <image:loc>https://andhika-mu.vercel.app/anz-logo.jpg</image:loc>
+      <image:loc>https://andhika.mayoranz.my.id/anz-logo.jpg</image:loc>
       <image:title>Logo ANZ — Andhika Noor Hidayat (Mayoranz)</image:title>
       <image:caption>Emblem geometris resmi ANZ milik Andhika Noor Hidayat / Mayoranz.</image:caption>
     </image:image>
     <image:image>
-      <image:loc>https://andhika-mu.vercel.app/certificates/cert-toeic.jpg</image:loc>
+      <image:loc>https://andhika.mayoranz.my.id/certificates/cert-toeic.jpg</image:loc>
       <image:title>Sertifikat Resmi TOEIC Andhika Noor Hidayat (Skor 550)</image:title>
       <image:caption>TOEIC Listening and Reading Official Score Certificate atas nama Andhika Noor Hidayat (Result No. 2471501).</image:caption>
     </image:image>
   </url>
   <url>
-    <loc>https://andhika-mu.vercel.app/certificates/toeic-andhika-noor-hidayat.pdf</loc>
+    <loc>https://andhika.mayoranz.my.id/certificates/toeic-andhika-noor-hidayat.pdf</loc>
     <lastmod>2026-12-07</lastmod>
     <changefreq>yearly</changefreq>
     <priority>0.7</priority>
