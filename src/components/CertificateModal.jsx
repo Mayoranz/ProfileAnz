@@ -10,6 +10,7 @@ import {
   X,
 } from 'lucide-react';
 import { PROFILE_DATA } from '../data/portfolioData';
+import ToeicScoreBoard from './ToeicScoreBoard';
 
 export default function CertificateModal({ certificate, onClose }) {
   const dialogRef = useRef(null);
@@ -121,37 +122,41 @@ export default function CertificateModal({ certificate, onClose }) {
             </form>
           </div>
 
-          {/* Large Certificate Preview */}
-          <div className="rounded-lg overflow-hidden border border-[#262626] bg-[#0A0A0A]">
-            {certificate.imageUrl ? (
-              <img
-                src={certificate.imageUrl}
-                alt={certificate.title}
-                loading="lazy"
-                className="w-full max-h-[520px] object-contain mx-auto"
-              />
-            ) : (
-              <div className="p-8 sm:p-10 bg-[#0F0F0F] text-center space-y-4">
-                <div className="w-14 h-14 rounded-lg bg-[#1A1A1A] border border-[#262626] flex items-center justify-center mx-auto text-[#C5B396]">
-                  <Award className="w-7 h-7" />
+          {/* Large Certificate Visual / Custom Score Graphic */}
+          {certificate.type === 'toeic-graphic' ? (
+            <ToeicScoreBoard certificate={certificate} showFullAbilities={true} />
+          ) : (
+            <div className="rounded-lg overflow-hidden border border-[#262626] bg-[#0A0A0A]">
+              {certificate.imageUrl ? (
+                <img
+                  src={certificate.imageUrl}
+                  alt={certificate.title}
+                  loading="lazy"
+                  className="w-full max-h-[520px] object-contain mx-auto"
+                />
+              ) : (
+                <div className="p-8 sm:p-10 bg-[#0F0F0F] text-center space-y-4">
+                  <div className="w-14 h-14 rounded-lg bg-[#1A1A1A] border border-[#262626] flex items-center justify-center mx-auto text-[#C5B396]">
+                    <Award className="w-7 h-7" />
+                  </div>
+                  <p className="font-mono-telemetry text-xs uppercase tracking-[0.25em] text-[#C5B396]">
+                    OFFICIAL CERTIFICATE RECORD
+                  </p>
+                  <h3 className="font-display text-3xl sm:text-4xl text-[#EDEAE4] uppercase">
+                    {PROFILE_DATA.fullName}
+                  </h3>
+                  <p className="text-sm text-[#8E8A82] max-w-xl mx-auto">
+                    Diberikan oleh <strong className="text-[#EDEAE4]">{certificate.issuer}</strong> atas pencapaian:{' '}
+                    <span className="text-[#C5B396]">{certificate.title}</span>
+                  </p>
+                  <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded bg-[#1A1A1A] border border-[#262626] font-mono-telemetry text-xs text-[#C5B396]">
+                    <ShieldCheck className="w-4 h-4" />
+                    <span>CREDENTIAL ID: {certificate.credentialId}</span>
+                  </div>
                 </div>
-                <p className="font-mono-telemetry text-xs uppercase tracking-[0.25em] text-[#C5B396]">
-                  OFFICIAL CERTIFICATE RECORD
-                </p>
-                <h3 className="font-display text-3xl sm:text-4xl text-[#EDEAE4] uppercase">
-                  {PROFILE_DATA.fullName}
-                </h3>
-                <p className="text-sm text-[#8E8A82] max-w-xl mx-auto">
-                  Diberikan oleh <strong className="text-[#EDEAE4]">{certificate.issuer}</strong> atas pencapaian:{' '}
-                  <span className="text-[#C5B396]">{certificate.title}</span>
-                </p>
-                <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded bg-[#1A1A1A] border border-[#262626] font-mono-telemetry text-xs text-[#C5B396]">
-                  <ShieldCheck className="w-4 h-4" />
-                  <span>CREDENTIAL ID: {certificate.credentialId}</span>
-                </div>
-              </div>
-            )}
-          </div>
+              )}
+            </div>
+          )}
 
           {/* Details, Syllabus Modules & Skills */}
           <div className="grid grid-cols-1 md:grid-cols-12 gap-6 items-start">
@@ -208,6 +213,12 @@ export default function CertificateModal({ certificate, onClose }) {
                 <span className="text-[#8E8A82]">NO. SERTIFIKAT</span>
                 <span className="text-[#C5B396] font-bold">{certificate.credentialId}</span>
               </div>
+              {certificate.identificationNumber && (
+                <div className="flex items-center justify-between text-xs font-mono-telemetry border-t border-[#222222] pt-2">
+                  <span className="text-[#8E8A82]">ID PESERTA</span>
+                  <span className="text-[#EDEAE4] font-bold">{certificate.identificationNumber}</span>
+                </div>
+              )}
               {certificate.hours && !certificate.score && (
                 <div className="flex items-center justify-between text-xs font-mono-telemetry border-t border-[#222222] pt-2">
                   <span className="text-[#8E8A82]">DURASI</span>
@@ -252,6 +263,17 @@ export default function CertificateModal({ certificate, onClose }) {
                 >
                   <FileText className="w-4 h-4 text-[#C5B396]" />
                   <span>BUKA FILE PDF ASLI</span>
+                </a>
+              )}
+              {certificate.qrVerifyUrl && (
+                <a
+                  href={certificate.qrVerifyUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center gap-2 px-5 py-2.5 rounded-md bg-[#1A1A1A] hover:bg-[#C5B396] text-[#EDEAE4] hover:text-[#0F0F0F] border border-[#262626] font-tech font-bold text-xs uppercase tracking-wider transition-colors"
+                >
+                  <span>CEK KEASLIAN (QR)</span>
+                  <ExternalLink className="w-4 h-4" />
                 </a>
               )}
               {certificate.credentialUrl && (
